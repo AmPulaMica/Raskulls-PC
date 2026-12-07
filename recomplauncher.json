@@ -1,0 +1,255 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Raskulls PC",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Raskulls XBLA package or extracted game folder",
+      "help": "Choose your own Xbox 360 game package or the folder containing default.xex and the game assets.",
+      "role": "game",
+      "formats": [
+        {
+          "type": "file"
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "skull.exe"
+    ]
+  },
+  "prepare": {
+    "program": [
+      "skull.exe"
+    ],
+    "args": [
+      "--prepare={input:game}"
+    ],
+    "label": "Preparing Raskulls game files",
+    "done": [
+      "{install}/assets/default.xex"
+    ]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [
+        {
+          "path": "{install}/skull.toml"
+        }
+      ]
+    }
+  ],
+  "saves": [
+    "{install}/user"
+  ],
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Window mode",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Windowed",
+          "set": {
+            "ui/fullscreen": "false"
+          }
+        },
+        {
+          "label": "Fullscreen",
+          "set": {
+            "ui/fullscreen": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "ui/fullscreen": "true"
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Video mode",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "1280 x 720",
+          "set": {
+            "ui/video_mode_width": "1280",
+            "ui/video_mode_height": "720"
+          }
+        },
+        {
+          "label": "1920 x 1080",
+          "set": {
+            "ui/video_mode_width": "1920",
+            "ui/video_mode_height": "1080"
+          }
+        },
+        {
+          "label": "2560 x 1440",
+          "set": {
+            "ui/video_mode_width": "2560",
+            "ui/video_mode_height": "1440"
+          }
+        },
+        {
+          "label": "3840 x 2160",
+          "set": {
+            "ui/video_mode_width": "3840",
+            "ui/video_mode_height": "2160"
+          }
+        }
+      ],
+      "defaults": {
+        "ui/video_mode_width": "1280",
+        "ui/video_mode_height": "720"
+      },
+      "help": "Changes the configured video mode; higher modes may affect performance."
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "gpu/vsync": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "gpu/vsync": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu/vsync": "true"
+      }
+    },
+    {
+      "id": "frame_limit",
+      "label": "Frame limit",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "30 FPS",
+          "set": {
+            "gpu/frame_limit": "30.0"
+          }
+        },
+        {
+          "label": "60 FPS",
+          "set": {
+            "gpu/frame_limit": "60.0"
+          }
+        },
+        {
+          "label": "120 FPS",
+          "set": {
+            "gpu/frame_limit": "120.0"
+          }
+        },
+        {
+          "label": "Unlimited",
+          "set": {
+            "gpu/frame_limit": "0.0"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu/frame_limit": "60.0"
+      },
+      "help": "60 FPS is recommended; higher frame rates have not been extensively tested."
+    },
+    {
+      "id": "gain",
+      "label": "Master volume",
+      "group": "Audio",
+      "slider": {
+        "key": "apu/gain",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "format": "%.2f"
+      },
+      "defaults": {
+        "apu/gain": "1.0"
+      }
+    },
+    {
+      "id": "mute",
+      "label": "Mute audio",
+      "group": "Audio",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "apu/mute": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "apu/mute": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "apu/mute": "false"
+      }
+    },
+    {
+      "id": "mute_unfocused",
+      "label": "Mute when unfocused",
+      "group": "Audio",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "apu/mute_unfocused": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "apu/mute_unfocused": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "apu/mute_unfocused": "false"
+      }
+    },
+    {
+      "id": "mnk",
+      "label": "Mouse and keyboard mode",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hid/mnk_mode": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hid/mnk_mode": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hid/mnk_mode": "false"
+      },
+      "help": "Controller mode is recommended; mouse and keyboard mode may cause unwanted menu input."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+if(NOT EXISTS "${DEST}")
+    file(COPY_FILE "${SOURCE}" "${DEST}")
+    message(STATUS "Created default skull.toml")
+else()
+    message(STATUS "Preserving existing skull.toml")
+endif()

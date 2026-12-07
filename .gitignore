@@ -1,0 +1,47 @@
+# Original game data and installed content
+/assets/*
+!/assets/.gitignore
+/raskulls_package*
+*.xex
+*.iso
+*.stfs
+*.pkg
+*.zip
+*.7z
+*.rar
+/user/
+/recompdata/
+/logs/
+*.log
+raskulls_content.txt
+# Generated guest code and build outputs
+/generated/*
+!/generated/.gitignore
+/generated_*/
+/out/
+/build*/
+/dist/
+/portable-test/
+/launcher-test/
+/release-candidate/
+/final-test/
+/setup-test/
+/setup-gui-test/
+/release-kit/
+/github-kit/
+/github-source/
+/tools/
+# Local tooling and backup files
+/.vs/
+/.vscode/
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.bak
+*.tmp
+.env

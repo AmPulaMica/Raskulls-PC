@@ -1,0 +1,40 @@
+[apu]
+gain = 1.0
+mute = false
+mute_unfocused = false
+
+[gpu]
+driver = "d3d12"
+frame_limit = 60.0
+vsync = true
+
+    [gpu.xenos]
+    execute_unclipped_draw_vs_on_cpu = true
+    execute_unclipped_draw_vs_on_cpu_with_scissor = true
+
+[hid]
+mnk_mode = false
+
+[kernel]
+license_mask = 1
+
+[log]
+file = true
+file_name = 'raskulls_013.log'
+level = 'info'
+
+[title]
+game_root = "{app.root}/assets"
+
+[ui]
+fullscreen = true
+fullscreen_exclusive = false
+title = 'Raskulls PC'
+video_mode_height = 720
+video_mode_refresh_rate = 60.0
+video_mode_width = 1280
+
+    [ui.bind]
+    achievements = 'F7'
+    debug = 'F3'
+    settings = 'F8'
