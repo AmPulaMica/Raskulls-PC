@@ -1,6 +1,6 @@
 # Raskulls PC
 
-**Version 0.1.0 Beta — Windows x64**
+**Version 0.1.1 Beta — Windows x64**
 
 An unofficial native PC recompilation of Raskulls for Xbox 360, based on the original Raskulls recompilation project and ReXGlue 0.13.1. This release requires your own legally obtained game files. Original game assets are not included.
 
@@ -8,14 +8,14 @@ An unofficial native PC recompilation of Raskulls for Xbox 360, based on the ori
 
 1. Extract the release ZIP into a writable folder.
 2. Open `skull.exe`.
-3. If prompted, select your original Xbox 360 XBLA package or a folder containing `default.xex` and the extracted game assets.
+3. If prompted, select your original Xbox 360 XBLA package or a folder containing `default.xex` and the extracted game assets. (For RecompLauncher only the 2nd option its live for compatibility)
 4. The setup verifies the supported executable version and imports the game files into `assets/`. Start the game normally on subsequent launches.
 
 Keep the runtime DLLs, `tools/`, `expected_xex.sha256` and configuration alongside the executable. Do not mix files from other releases.
 
 ## RecompLauncher
 
-The included `recomplauncher.json` describes game inputs, preparation, launch, settings and saves. The preparation command accepts a package or extracted folder and exits after importing or verifying the game files:
+The included `recomplauncher.json` describes game inputs, preparation, launch, settings and saves. The preparation command accepts an extracted folder and exits after importing or verifying the game files:
 
 ```cmd
 start /wait "" skull.exe "--prepare=C:\path\to\your\game"
