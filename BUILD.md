@@ -1,40 +1,58 @@
-# Building Raskulls PC v0.1.0
+# Building Raskulls PC v0.1.2
 
 ## Prerequisites
 
-- Windows x64, Visual Studio 2022 Build Tools with Desktop development with C++ and Windows SDK.
-- CMake 3.25 or newer, Ninja, and LLVM/Clang compatible with ReXGlue 0.13.1.
-- ReXGlue SDK **0.13.1**, available from https://github.com/rexglue/rexglue-sdk (documentation: https://docs.rexglue.com/).
-- Your own compatible Raskulls game package or extracted game files. Original game data is not provided.
+- Windows x64 and Visual Studio 2022 Build Tools with C++ tools and Windows SDK.
+- CMake, Ninja, and an LLVM/Clang toolchain compatible with **ReXGlue SDK 0.13.1**.
+- A local copy of the ReXGlue 0.13.1 Windows AMD64 SDK: <https://github.com/rexglue/rexglue-sdk>.
+- Your own compatible **extracted Raskulls base-game files** and **extracted Title Update 2** files. Proprietary game files are not included in this repository.
 
-## Prepare the game files
+## Prepare local game/update files
 
-Extract the original game package using the matching SDK's `rexglue vfs dump` command (see `rexglue vfs dump --help` for syntax), or copy your already extracted game files into the repository's local `assets/` directory. `assets/default.xex` and the accompanying game data must be present. The SHA-256 hash of `default.xex` must match `expected_xex.sha256`.
+1. Put the compatible extracted base game in `assets/`, including `assets/default.xex`. It must match `expected_xex.sha256`.
+2. From your extracted Title Update 2 files, place `default.xexp` **next to** `assets/default.xex` for patched code generation and runtime loading.
+3. Keep the rest of the extracted Title Update 2 resource folders available locally; these are provided at launch via `--title.update_root` or RecompLauncher Easy Setup.
+4. Optionally retain your original **Reinforcements 1** and **Reinforcements 2** DLC package files for setup. Do not commit any of these packages.
+
+ReXGlue's `vfs dump` command can extract compatible packages. Check `rexglue vfs dump --help` for the installed SDK's syntax. Do not commit extracted executable, title-update or DLC content.
 
 ## Generate and compile
 
-Open an x64 Native Tools Command Prompt for VS 2022 in the repository root. Set `REX_SDK` to your own SDK installation; the following uses an example location:
+In an x64 Native Tools Command Prompt, at the repository root:
 
 ```cmd
-set "REX_SDK=C:\SDKs\ReXGlue-0.13.1\win-amd64"
+set "REX_SDK=C:\SDKs\RexGlue-0.13.1\win-amd64"
 "%REX_SDK%\bin\rexglue.exe" codegen skull_manifest.toml
 cmake --preset win-amd64-release --fresh -DCMAKE_PREFIX_PATH="%REX_SDK%"
 cmake --build out/build/win-amd64-release --parallel 10
 ```
 
-The manifest and `skull_config.toml` define the version-specific recompilation settings. Generated code is intentionally not included in this source export. The commands above follow the tested project's build layout; a clean build from this exported source has not yet been independently verified. If your SDK is elsewhere, adjust `REX_SDK`. If needed, review the exported `CMakePresets.json` for machine-specific paths before configuring.
+The TU2-specific `skull_manifest.toml` includes the function-table layout and switch-table configuration used by this build. **Do not substitute the older base-game manifest** when building the TU2 version.
+
+The v0.1.2 source includes `src/raskulls_achievement_hook.cpp`, registered through `CMakeLists.txt`. It bypasses a problematic achievement-enumeration operation without requiring a manual edit to generated C++. The hook was tested in the development build, but a completely fresh source rebuild should still be verified before publishing a binary.
 
 ## Run the development build
 
+Prepare the output directory using your existing local project setup, including the original compatible game files and expected hash. For example:
+
 ```cmd
-copy expected_xex.sha256 out\build\win-amd64-release\
-robocopy "%REX_SDK%\bin" "out\build\win-amd64-release\tools" /E /R:1 /W:1
+copy /Y expected_xex.sha256 out\build\win-amd64-release\
 cd out\build\win-amd64-release
-skull.exe
+skull.exe --title.update_root="C:\path\to\extracted\TU2" --app.user_root="C:\path\to\test-user"
 ```
 
-The development executable can discover the repository's extracted assets. A portable build uses an `assets/` directory beside the executable and the matching extractor in `tools/`. The large SDK copy above is for development only; the distributed runtime uses a trimmed set of dependencies. Preserve existing `skull.toml` and `user/` when updating a local installation.
+Make sure the executable can find the prepared base-game assets, `default.xexp`, and required runtime DLLs. RecompLauncher handles its own setup and installation paths. If testing from a clean output directory, copy the necessary **user-supplied** game files and configured runtime support files into their expected locations first.
+
+For debugging, use the separate `win-amd64-relwithdebinfo` preset if available. The resulting `skull.pdb` can be used to map crash offsets to generated C++ source; do not assume offsets are identical across build configurations.
+
+## Verification checklist
+
+- Base game launches with Title Update 2 applied (`0.0.3.3` in the logs).
+- RecompLauncher Easy Setup accepts **two extracted folders** (base game and TU2) and **two optional original DLC packages** (Reinforcements 1 and 2).
+- Story Mode and Multiplayer launch with both DLCs; restart and retest to check persistence.
+- Achievement unlocks still function and the enumeration-related crash does not recur in the tested scenarios.
+- Build the code after regenerating it to confirm the source-level workaround remains active.
 
 ## Attribution and distribution
 
-See `CREDITS.md`, `rexglue-COPYING.txt`, `rexglue-NOTICE.txt`, and any original project license or permission terms. SDK source is upstream, not included in this export. Make the exact corresponding SDK source available as required by its applicable license when distributing binaries. Review the project source and permissions separately from the game files. The compatibility hash does not establish purchase ownership.
+See `CREDITS.md`, `rexglue-COPYING.txt`, and `rexglue-NOTICE.txt`. Review the original project and SDK licenses before distributing. Make corresponding source available where required. No original copyrighted Xbox game assets, update resources, executable patches or DLCs should be bundled in the public source repository or release ZIP.

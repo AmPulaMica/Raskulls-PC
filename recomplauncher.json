@@ -2,25 +2,63 @@
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
   "name": "Raskulls PC",
+  "repo": "AmPulaMica/Raskulls-PC",
   "inputs": [
     {
       "id": "game",
-      "label": "Your Raskulls XBLA package or extracted game folder",
-      "help": "Choose your own Xbox 360 game package or the folder containing default.xex and the game assets.",
+      "label": "Extracted Raskulls base-game folder",
+      "help": "Select the folder containing the original default.xex plus Levels, Characters, Engine, SFX, Bundles and Menu. Xbox 360 package files are not accepted.",
       "role": "game",
       "formats": [
-        {
-          "type": "file"
-        },
         {
           "type": "folder"
         }
       ]
+    },
+    {
+      "id": "tu2",
+      "label": "Extracted Raskulls Title Update 2 folder (required)",
+      "help": "Select the extracted TU2 directory containing default.xexp, StringTable and SFX. Do not select the original TU package.",
+      "role": "update",
+      "formats": [
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
+      "id": "dlc1",
+      "label": "Reinforcements 1 (optional DLC)",
+      "help": "Select the original Xbox 360 STFS add-on package file. No extraction necessary.",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file"
+        }
+      ],
+      "destination": "raskulls_dlc/3677BAA6D85608A7FADF57AE19DF8AFA58E91DD558"
+    },
+    {
+      "id": "dlc2",
+      "label": "Reinforcements 2 (optional DLC)",
+      "help": "Select the original Xbox 360 STFS add-on package file. No extraction necessary.",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file"
+        }
+      ],
+      "destination": "raskulls_dlc/7D4A18ADD1087EE736C94870BB964CB954AE512D58"
     }
   ],
   "start": {
     "program": [
       "skull.exe"
+    ],
+    "args": [
+      "--title.update_root={install}/update"
     ]
   },
   "prepare": {
@@ -28,11 +66,14 @@
       "skull.exe"
     ],
     "args": [
-      "--prepare={input:game}"
+      "--prepare={input:game}",
+      "--tu2={input:tu2}"
     ],
-    "label": "Preparing Raskulls game files",
+    "label": "Verifying and importing extracted Raskulls + TU2",
     "done": [
-      "{install}/assets/default.xex"
+      "{install}/assets/default.xex",
+      "{install}/assets/default.xexp",
+      "{install}/update/SFX/UpdateWaves.xwb"
     ]
   },
   "config": [

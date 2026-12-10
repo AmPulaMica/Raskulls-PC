@@ -1,26 +1,33 @@
-# Raskulls PC v0.1.0 Beta
+# Raskulls PC v0.1.2 Beta
 
-Initial beta release of the revived Windows x64 recompilation.
+An update to the unofficial Windows x64 native recompilation, built with **ReXGlue 0.13.1**.
 
 ## Highlights
 
-- Updated to ReXGlue 0.13.1 with Direct3D 12 rendering.
-- Persistent game saves and PC settings.
-- Fullscreen, adjustable display settings, VSync and frame-rate limits.
-- Custom F4 settings menu and F6 UI performance overlay.
-- Integrated first-run import from an original XBLA package or an extracted game folder.
-- SHA-256 compatibility verification for the supported game executable.
-- Portable installation and trimmed runtime dependencies.
-- RecompLauncher manifest with Easy Setup preparation and settings definitions.
+- **Title Update 2 support:** compatible extracted TU2 files and XEXP patch; the game reports patched version `0.0.3.3` in tested runs.
+- **DLC support:** optional original Xbox 360 **Reinforcements 1** and **Reinforcements 2** packages, installed through the game's content manager.
+- **RecompLauncher Easy Setup:** supports the extracted base-game folder, extracted TU2 folder, and both optional DLC packages. The Grand Prix Pack is excluded pending further compatibility testing.
+- **Stability:** added a targeted workaround for a crash associated with achievement enumeration when both Reinforcements DLCs were installed.
+- **Achievements:** an achievement unlock was observed to work with the compatibility workaround enabled.
+- **Gameplay testing:** Story Mode and Multiplayer were tested with TU2 and both DLCs, including restart tests.
+
+## Installation and updates
+
+Use the updated `recomplauncher.json` and v0.1.2 executable/runtime files together. For RecompLauncher Easy Setup, the base game and TU2 must be provided as **extracted folders**; DLC 1 and DLC 2 must be provided as their **original package files**.
+
+Back up existing game saves and `skull.toml` before updating. An Easy Setup conflict stating that a destination file already exists may require moving the previous copied DLC files aside before retrying setup. Preserve your originals.
+
+**Original game files, updates and DLCs are not included.** Supply files from your own copy.
 
 ## Known limitations
 
-- Beta: full campaign and all game modes have not been comprehensively tested.
-- Higher frame rates are experimental; 60 FPS is recommended.
-- F6 measures UI frame cadence rather than independently measured guest FPS.
-- RecompLauncher preparation has passed manual testing; actual launcher UI, settings synchronization and save backups still need testing.
-- Windows x64 / D3D12 only in this build.
+- This is a beta. A full campaign playthrough and every game mode have not been verified.
+- The achievement workaround targets the specific enumeration crash path; it is not a general guarantee that every achievement-related API behaves correctly.
+- The separate Grand Prix Pack is not included in v0.1.2 Easy Setup while its behavior is unresolved.
+- Windows x64 / Direct3D 12; experimental higher frame-rate settings are not fully validated.
+- Fresh-machine packaging and source-rebuild verification should be completed before public release.
 
-## Installation
+## Previous versions
 
-Extract the Windows ZIP into a writable folder and run `skull.exe`. Select your own legally obtained compatible game package or extracted files if prompted. Original game assets are not included.
+- **v0.1.1 Beta:** earlier RecompLauncher and Windows build improvements.
+- **v0.1.0 Beta:** initial revived Windows x64 recompilation powered by ReXGlue 0.13.1, with display settings, saves and the original game importer.

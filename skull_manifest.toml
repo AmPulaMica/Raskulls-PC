@@ -5,10 +5,19 @@ name = "skull"
 [entrypoint]
 file_path = "assets/default.xex"
 out_directory_path = "generated"
-includes = [
-  "skull_config.toml",
-]
+includes = []
+function_table_base = 0x82730000
 
-# Verify these??????
-setjmp_address = 0x824A0CC0
-longjmp_address = 0x824A0880
+[[switch_tables]]
+address = 0x821F63EC
+register = 11
+labels = [
+    0x821F6420, 0x821F6420, 0x821F6420, 0x821F6420,
+    0x821F64F8,
+    0x821F6420, 0x821F6420, 0x821F6420, 0x821F6420,
+    0x821F63F0,
+    0x821F6420, 0x821F6420,
+    0x821F63F0, 0x821F63F0, 0x821F63F0, 0x821F63F0,
+    0x821F646C, 0x821F6484, 0x821F649C,
+    0x821F64B4, 0x821F64D4, 0x821F64EC
+]

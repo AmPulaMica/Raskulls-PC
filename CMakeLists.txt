@@ -21,6 +21,7 @@ rexglue_project(skull OUTPUT_DIR generated)
 set(SKULL_SOURCES
     src/main.cpp
     src/common/misc.cpp
+    src/raskulls_achievement_hook.cpp
 )
 
 if(WIN32)
