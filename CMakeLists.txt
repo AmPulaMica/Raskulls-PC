@@ -46,3 +46,12 @@ add_custom_command(TARGET skull POST_BUILD
     COMMENT "Initializing player configuration"
     VERBATIM
 )
+
+# Copy the base-game verification hash alongside skull.exe.
+add_custom_command(TARGET skull POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/expected_xex.sha256"
+        "$<TARGET_FILE_DIR:skull>/expected_xex.sha256"
+    COMMENT "Copying expected XEX hash"
+    VERBATIM
+)

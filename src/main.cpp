@@ -11,6 +11,7 @@
 
 #include "raskulls_setup.h"
 #include "raskulls_overlays.h"
+#include "raskulls_standalone_setup.h"
 
 class SkullApp : public rex::app::TitleApp {
 public:
@@ -196,15 +197,27 @@ static int SkullMain(SkullApp& app, const rex::CLIArgList& args) {
         }
 
         game = locate(expected, true);
-        if (game.empty()) {
-            auto source = prompt();
-            if (source.empty()) return 0;
-            game = import(source, expected);
+        // Direct skull.exe launches get the integrated content wizard.
+        // RecompLauncher --prepare/--tu2 above is deliberately unchanged.
+        const auto all = args.GetAll();
+        bool externalUpdateRoot = false;
+        for (const auto& a : all) {
+            if (a == "--title.update_root" ||
+                a.starts_with("--title.update_root=")) {
+                externalUpdateRoot = true;
+                break;
+            }
         }
+        const bool configureStandalone = args.Has("standalone-setup");
+        if (!raskulls_standalone::ensureStandaloneContent(
+                game, expected, configureStandalone, externalUpdateRoot))
+            return 0; // User cancelled a folder picker.
 
         std::vector<std::string> forwarded;
-        const auto all = args.GetAll();
         for (size_t i = 0; i < all.size(); ++i) {
+            // Consumed by the native setup wizard, not by ReXGlue's options.
+            if (all[i] == "--standalone-setup" ||
+                all[i].starts_with("--standalone-setup=")) continue;
             if (all[i] == "--title.game_root" || all[i] == "--game_data_root") {
                 if (i + 1 < all.size() && !all[i + 1].starts_with("--")) ++i;
                 continue;
