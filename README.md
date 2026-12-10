@@ -7,7 +7,7 @@ An unofficial native PC recompilation of *Raskulls* (Xbox 360), built with ReXGl
 **Bring your own game files.** The PC build does not include the Xbox game executable, original game assets, title-update data, or DLC packages. Use files from a copy you own.
 
 ## Install with RecompLauncher (recommended)
-
+Before u start any of these please have your game files,tu2 update and dlc files in separate folders,don't combine them.
 1. Install the v0.1.2 Windows build in RecompLauncher and start **Easy Setup**.
 2. Select the **extracted base-game folder** containing `default.xex` and the game files. Do not select the unextracted XBLA/STFS package for the base-game input.
 3. Select the **extracted Title Update 2 folder** containing `default.xexp` and the update resources.
