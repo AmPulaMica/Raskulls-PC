@@ -15,7 +15,7 @@
 
 class SkullApp : public rex::app::TitleApp {
 public:
-    SkullApp() : TitleApp("skull", kPPCImageConfig) {}
+    SkullApp() : TitleApp("skull", GetRecompiledModule()) {}
 
 protected:
     rex::Result<void> OnInit() override {

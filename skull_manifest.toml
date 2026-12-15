@@ -1,5 +1,5 @@
 [project]
-sdk_version = "0.13.1"
+sdk_version = "0.15.0"
 name = "skull"
 
 [entrypoint]

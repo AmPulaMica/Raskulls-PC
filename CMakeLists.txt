@@ -14,7 +14,7 @@ endif()
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(rexglue 0.13.1 REQUIRED CONFIG)
+find_package(rexglue 0.15.0 REQUIRED CONFIG)
 rexglue_project(skull OUTPUT_DIR generated)
 
 # Sources
