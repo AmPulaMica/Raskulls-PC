@@ -3,8 +3,8 @@
 ## Prerequisites
 
 - Windows x64 and Visual Studio 2022 Build Tools with C++ tools and Windows SDK.
-- CMake, Ninja, and an LLVM/Clang toolchain compatible with **ReXGlue SDK 0.13.1**.
-- A local copy of the ReXGlue 0.13.1 Windows AMD64 SDK: <https://github.com/rexglue/rexglue-sdk>.
+- CMake, Ninja, and an LLVM/Clang toolchain compatible with **ReXGlue SDK 0.15.0**.
+- Build the patched ReXGlue 0.15.0 Windows AMD64 SDK using [SDK/BUILD.md](SDK/BUILD.md). The custom D3D12 DLL provides the F4 color controls. Set `REX_SDK` to the directory containing `bin/rexglue.exe` in your patched install. Adjust the example path below.
 - Your own compatible **extracted Raskulls base-game files** and **extracted Title Update 2** files. Proprietary game files are not included in this repository.
 
 ## Prepare local game/update files
@@ -21,7 +21,7 @@ ReXGlue's `vfs dump` command can extract compatible packages. Check `rexglue vfs
 In an x64 Native Tools Command Prompt, at the repository root:
 
 ```cmd
-set "REX_SDK=C:\SDKs\RexGlue-0.13.1\win-amd64"
+set "REX_SDK=C:\SDKs\ReXGlue-0.15.0-color\win-amd64"
 "%REX_SDK%\bin\rexglue.exe" codegen skull_manifest.toml
 cmake --preset win-amd64-release --fresh -DCMAKE_PREFIX_PATH="%REX_SDK%"
 cmake --build out/build/win-amd64-release --parallel 10

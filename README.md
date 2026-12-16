@@ -1,111 +1,67 @@
 # Raskulls PC
 
-**Version 0.1.3 Beta — Windows x64**
+An unofficial Windows x64 port of the Xbox 360 version of **Raskulls**, built with [ReXGlue](https://github.com/rexglue/rexglue-sdk) and Direct3D 12.
 
-An unofficial native PC recompilation of *Raskulls* (Xbox 360), built with ReXGlue 0.13.1. Version 0.1.3 adds an integrated standalone setup inside `skull.exe` while retaining RecompLauncher Easy Setup and the Title Update 2 / Reinforcements 1 and 2 support introduced in v0.1.2.
+[Download the latest release](https://github.com/AmPulaMica/Raskulls-PC/releases/latest) · [Installation](#installation) · [Settings](#settings) · [Report an issue](https://github.com/AmPulaMica/Raskulls-PC/issues/new)
 
-**Bring your own game files.** This project does not include the Xbox game executable, original game assets, title-update data, or DLC packages. Use files from a copy you own.
+## What you need
 
-## Important: Keep your game, update and DLC files separate
+- A Windows x64 PC with a Direct3D 12–capable GPU.
+- Your own copy of Raskulls for Xbox 360 and **Title Update 2 (TU2)**.
+- Optional DLC packages for **Reinforcements 1** and **Reinforcements 2**.
 
-**Do not combine the base-game files, Title Update 2 files, or DLC packages into the same folder before setup.** Prepare them as separate inputs, for example:
+The release contains the PC executable and runtime. Supply the game, update and any DLC separately.
 
-```text
-Raskulls-Inputs/
-├── Base-Game/
-│   ├── default.xex
-│   ├── Levels/
-│   ├── Characters/
-│   ├── Engine/
-│   ├── SFX/
-│   └── ... other original game folders
-├── Title-Update-2/
-│   ├── default.xexp
-│   ├── StringTable/
-│   ├── SFX/
-│   └── ... other update files
-└── DLC/
-    ├── Reinforcements-1-original-package
-    └── Reinforcements-2-original-package
-```
+## Installation
 
-- **Base game:** Select the **extracted game folder** containing `default.xex` and the game resources. Do not select the unextracted XBLA/STFS container.
-- **Title Update 2:** Select the **separately extracted TU2 folder** containing `default.xexp` and its update resources.
-- **Reinforcements 1 and 2:** Select each **original DLC package file** individually. **Do not extract these DLC packages** for setup. Keeping both package files in their own `DLC/` folder is fine.
+### Standalone
 
-The folder and file names in this example are illustrative. **Do not manually merge the TU2 files into `Base-Game/` or unpack the DLC packages into either extracted folder.** The setup handles installation and placement of supported content.
+1. Open [Releases](https://github.com/AmPulaMica/Raskulls-PC/releases) and download the Windows x64 ZIP under **Assets**. For v0.1.5, choose `Raskulls-PC-v0.1.5-win-x64.zip`. GitHub’s automatic source archives are for developers.
+2. Extract the entire ZIP into a new folder. Keep `skull.exe` and the DLLs together.
+3. Run **`skull.exe`** and follow the first-run setup prompts. Select your base game, TU2 and any supported DLC you want to install.
+4. Launch `skull.exe` again whenever you want to play.
 
-## Install without RecompLauncher (standalone)
+To reopen setup, open Command Prompt in the game folder and run `skull.exe --standalone-setup`.
 
-1. Extract the **v0.1.3 Windows release ZIP** into a writable folder.
-2. Launch `skull.exe`.
-3. Follow the first-run prompts to choose your **extracted base-game folder** and **separately extracted Title Update 2 folder**.
-4. If you have them, select the **original Reinforcements 1 and 2 DLC package files** when prompted. These are optional.
-5. Finish setup and play. On later launches, `skull.exe` reuses the already prepared files without requiring the same first-run import.
+### RecompLauncher
 
-To reopen standalone content setup, launch from Command Prompt in the game folder:
+Open [RecompLauncher](https://github.com/elripalda/RecompLauncher), select **Raskulls PC**, and follow **Easy Setup**. Provide your own game files when prompted.
 
-```cmd
-skull.exe --standalone-setup
-```
+### Updating
 
-The standalone installer uses local copies of the game/update files as needed. Keep your original extracted inputs backed up separately; do not delete your only copy.
+Back up your saves and `skull.toml` first. For a manual upgrade, extract the complete new release into a fresh folder. Keep the matching executable and DLLs together, especially `rexgpu-xenos-d3d12.dll`, which provides the color controls.
 
-## Install with RecompLauncher
-
-1. Install the **v0.1.3 Windows build** in RecompLauncher and start **Easy Setup**.
-2. Select the **extracted base-game folder** containing `default.xex` and the original game resources.
-3. Select the **separately extracted TU2 folder** containing `default.xexp` and the update resources.
-4. Optionally select your **original Reinforcements 1 and 2 DLC package files**, one for each input; **do not extract** these packages.
-5. Complete Easy Setup, then launch Raskulls from RecompLauncher.
-
-RecompLauncher and standalone installation are both supported. If Easy Setup reports that a file already exists, back up or move aside conflicting files in the *installation*, then retry. Do not delete your only copy of any game or DLC files.
-
-Only Reinforcements 1 and 2 are included in this setup. The separate Grand Prix Pack is not included while its compatibility remains unverified.
-
-## Controls and settings
+## Settings
 
 | Key | Action |
 | --- | --- |
-| F3 | SDK debug overlay |
-| F4 | Custom PC settings |
-| F6 | Performance overlay |
-| F7 | Achievements |
-| F8 | Advanced ReXGlue settings |
+| **F4** | Open display, graphics, audio and controller settings |
+| **F6** | Toggle the frame-rate and frame-time overlay |
+| **F8** | Open advanced ReXGlue settings |
 
-Use **Save settings** in the F4 menu to retain changes. Some display and rendering options require restarting. A controller is recommended.
+### Picture too bright?
 
-## What's new in v0.1.3
+Open **F4 → Graphics → Output color**. Try **Gamma 1.10** in a familiar scene. Higher values darken midtones. If you already use a ReShade tone-mapping preset, disable it while comparing.
 
-- Added a first-run **standalone content setup directly inside `skull.exe`**; RecompLauncher is no longer required to configure game, TU2 and supported DLC files.
-- Added `skull.exe --standalone-setup` to reopen content setup.
-- Existing standalone installations can start normally without repeating initial import prompts.
-- Preserved RecompLauncher Easy Setup, graphics/settings options and the Title Update 2 / Reinforcements 1 and 2 support from v0.1.2.
-- Updated source builds to copy `expected_xex.sha256` next to `skull.exe` automatically.
-- Verified standalone setup and RecompLauncher Easy Setup in local v0.1.3 testing.
+| Control | Default | Effect |
+| --- | ---: | --- |
+| Gamma | 1.00 | Adjusts midtones |
+| Brightness | 0.00 | Raises or lowers the overall picture level |
+| Contrast | 1.00 | Changes the separation between dark and light tones |
+| Saturation | 1.00 | Changes color intensity. Set to 0 for grayscale. |
 
-### Previously added in v0.1.2
+Changes appear while you play. Releasing a color slider saves all pending settings, including edits in other tabs. **Reset color settings** restores the original presentation. The F4 menu and F6 overlay keep their own colors.
 
-- Compatibility with Title Update 2 (patched game version `0.0.3.3` with the supported base executable).
-- RecompLauncher inputs for extracted base-game files, extracted TU2 files and optional original Reinforcements 1 / 2 packages.
-- Automatic installation support for the two Reinforcements DLCs.
-- A targeted compatibility workaround for a crash during achievement enumeration with both DLCs; achievement unlocking was observed to work in testing, though every achievement path has not been exhaustively tested.
+## Troubleshooting
 
-## Requirements and limitations
+- **Missing DLL or missing color controls** — Extract the complete Windows ZIP again into a fresh folder. Check that the release's D3D12 DLL is next to `skull.exe`.
+- **Setup rejects the game files** — Check that you're using the base game with the matching TU2. The supported build uses title ID `58410920`, media ID `1C2499EA`, and updated executable version `0.0.3.3`.
+- **Unexpected brightness or high CPU usage** — Include your GPU, CPU, display mode, frame cap, VSync and HDR settings in your report. For color issues, attach screenshots of the same scene at default settings and with your adjustment.
 
-- Windows x64 with a Direct3D 12-capable GPU and suitable drivers. Minimum hardware requirements have not been established.
-- Your own compatible extracted Xbox 360 base-game files and extracted Title Update 2 data. The executable hash checks compatibility, not purchase ownership.
-- Reinforcements 1 and 2 are optional; Grand Prix Pack is excluded from this setup.
-- The build defaults to 720p, VSync and 60 FPS. Higher limits are experimental. The F6 overlay reports UI cadence, not independently measured guest-game FPS.
-- Full campaign completion and every game mode have not been comprehensively tested. This remains a beta release.
-- Vulkan is not included in this Windows package.
+[Open an issue](https://github.com/AmPulaMica/Raskulls-PC/issues/new) with your release version, steps to reproduce and the relevant log excerpt. Keep game files, DLC and personal information out of public reports.
 
-## Saves, upgrades and troubleshooting
+## Building and credits
 
-Save/profile data ordinarily resides under the configured user directory (commonly `user/` beside the executable), and PC settings are stored in `skull.toml`. Back them up before upgrading. Do not mix DLLs and executables from different builds.
+v0.1.5 uses **ReXGlue 0.15.0** with a custom D3D12 presentation shader. The Windows release includes `SDK/BUILD.md` and `SDK/rexglue-color.patch` for developers rebuilding the renderer.
 
-If setup rejects a folder, check that you selected the correct **separate extracted folder** and that `default.xex` (base game) / `default.xexp` (TU2) is present where expected. **Do not merge the base game, TU2, and DLC inputs to try to fix a setup failure.** If files in an existing installation conflict with Easy Setup, back them up or move them aside rather than overwriting unknown content.
-
-For crash reports, include reproduction steps, hardware and the relevant log from `logs/`. Remove personal paths before sharing; never upload original game files, DLCs, or your save data.
-
-See [BUILD.md](BUILD.md) for source-build instructions, [RELEASE-NOTES.md](RELEASE-NOTES.md) for the changelog and [CREDITS.md](CREDITS.md) for attribution. This is an unofficial fan project, not affiliated with or endorsed by the rights holders.
+See [CREDITS.md](CREDITS.md) for project acknowledgments. The release includes the ReXGlue license and third-party notices. This is an independent fan project.

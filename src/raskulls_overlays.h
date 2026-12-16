@@ -20,6 +20,49 @@ class Settings final : public rex::ui::DialogBase {
         auto r=REX_SETTINGS().SetText(key,value);
         status_=r?"Changes applied. Click Save to keep them.":r.error().message;
     }
+    void saveSettings() {
+        auto result = REX_SETTINGS().Save(REX_PATHS().config_file.Get());
+        status_ = result ? "Settings saved." : result.error().message;
+    }
+    bool colorDirty_ = false;
+    bool colorActive_ = false;
+    void changeColor(const char* key, float value) {
+        auto result = REX_SETTINGS().SetText(key, std::to_string(value));
+        if (result) {
+            colorDirty_ = true;
+        } else {
+            status_ = result.error().message;
+        }
+    }
+    void colorSlider(const char* label, const char* key, float low, float high) {
+        auto text = get(key);
+        if (text.empty()) return;
+        float value = std::strtof(text.c_str(), nullptr);
+        if (ImGui::SliderFloat(label, &value, low, high, "%.2f", ImGuiSliderFlags_AlwaysClamp)) {
+            changeColor(key, value);
+        }
+        colorActive_ |= ImGui::IsItemActive();
+    }
+    void outputColor() {
+        if (get("gpu.d3d12.output_gamma").empty()) return;
+        ImGui::Separator();
+        ImGui::TextUnformatted("Output color");
+        colorSlider("Gamma", "gpu.d3d12.output_gamma", 0.50f, 2.00f);
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("1.00 is neutral. Higher values darken midtones.");
+        colorSlider("Brightness", "gpu.d3d12.output_brightness", -0.25f, 0.25f);
+        colorSlider("Contrast", "gpu.d3d12.output_contrast", 0.0f, 2.0f);
+        colorSlider("Saturation", "gpu.d3d12.output_saturation", 0.0f, 2.0f);
+        if (ImGui::Button("Reset color settings")) {
+            rex::SettingsBatch batch;
+            changeColor("gpu.d3d12.output_gamma", 1.0f);
+            changeColor("gpu.d3d12.output_brightness", 0.0f);
+            changeColor("gpu.d3d12.output_contrast", 1.0f);
+            changeColor("gpu.d3d12.output_saturation", 1.0f);
+        }
+        ImGui::SameLine();
+        ImGui::TextDisabled("Color edits save all settings.");
+    }
     void toggle(const char* label,const char* key){
         auto text=get(key);if(text.empty())return;
         bool v=text=="true"||text=="1";
@@ -52,7 +95,8 @@ class Settings final : public rex::ui::DialogBase {
 public:
     bool WantsExclusiveInput() const override{return true;}
     bool Draw(ImGuiIO&) override {
-        ImGui::SetNextWindowSize(ImVec2(545,420),ImGuiCond_FirstUseEver);
+        colorActive_ = false;
+        ImGui::SetNextWindowSize(ImVec2(570,475),ImGuiCond_FirstUseEver);
         bool open=true;
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,10.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,5.0f);
@@ -69,7 +113,9 @@ public:
                     ImGui::TextUnformatted("Renderer: Direct3D 12");scale();
                     int af=std::atoi(get("gpu.anisotropic_override").c_str());
                     if(ImGui::SliderInt("Anisotropic filtering (-1 = game)",&af,-1,5))set("gpu.anisotropic_override",std::to_string(af));
-                    ImGui::TextDisabled("0 = off; 1 to 5 = 1x to 16x");ImGui::EndTabItem();
+                    ImGui::TextDisabled("0 = off; 1 to 5 = 1x to 16x");
+                    outputColor();
+                    ImGui::EndTabItem();
                 }
                 if(ImGui::BeginTabItem("Audio")){
                     number("Volume","apu.gain",0,1,"%.2f");toggle("Mute","apu.mute");toggle("Mute when unfocused","apu.mute_unfocused");ImGui::EndTabItem();
@@ -82,13 +128,21 @@ public:
             ImGui::Separator();
             if(!REX_SETTINGS().GetRestartPending().empty())ImGui::TextColored(ImVec4(1,0.7f,0.25f,1),"Restart required for some changes.");
             if(ImGui::Button("Save settings")){
-                auto r=REX_SETTINGS().Save(REX_PATHS().config_file.Get());status_=r?"Settings saved.":r.error().message;
+                colorDirty_ = false;
+                saveSettings();
             }
             ImGui::SameLine();if(ImGui::Button("Close"))open=false;
             ImGui::TextWrapped("%s",status_.c_str());
             ImGui::TextDisabled("F6: frame overlay | F8: advanced settings");
         }
-        ImGui::End();ImGui::PopStyleVar(2);return open;
+        ImGui::End();
+        ImGui::PopStyleVar(2);
+        // Keep disk writes out of the continuous slider drag.
+        if (colorDirty_ && (!colorActive_ || !open)) {
+            colorDirty_ = false;
+            saveSettings();
+        }
+        return open;
     }
 };
 class Performance final : public rex::ui::DialogBase {

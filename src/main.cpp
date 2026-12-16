@@ -180,7 +180,7 @@ static int SkullMain(SkullApp& app, const rex::CLIArgList& args) {
                     throw std::runtime_error("A different TU2 patch is installed. Back up or move the existing update folder before changing it.");
             }
 
-            // ReXGlue 0.13.1 needs default.xexp next to default.xex at runtime.
+            // Keep the TU2 patch default.xexp beside default.xex at runtime.
             const fs::path installedPatch = game / "default.xexp";
             const fs::path sourcePatch = updateDest / "default.xexp";
             if (fs::exists(installedPatch)) {

@@ -1,0 +1,273 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7cb5de8..c979ad3 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -315,6 +315,20 @@ add_subdirectory(src/xenos)
+ add_subdirectory(src/ppc)
+ add_subdirectory(src/filesystem)
+ add_subdirectory(src/gpu)
++if (REXGLUE_GPU_D3D12)
++  find_package(Python3 REQUIRED COMPONENTS Interpreter)
++  set(color_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/gpu/xenos/host/d3d12")
++  set(color_include_dir "${CMAKE_CURRENT_BINARY_DIR}/generated/output_color")
++  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
++    "${color_source_dir}/build_output_color.py"
++    "${color_source_dir}/output_color.ps.hlsl"
++    "${color_source_dir}/../shaders/bytecode/d3d12_5_1/guest_output_bilinear_dither_ps.h")
++  execute_process(
++    COMMAND "${Python3_EXECUTABLE}" "${color_source_dir}/build_output_color.py" "${color_include_dir}"
++    COMMAND_ERROR_IS_FATAL ANY
++  )
++  include_directories("${color_include_dir}")
++endif ()
+ add_subdirectory(src/gpu/xenos)
+ add_subdirectory(src/apu)
+ add_subdirectory(src/hid)
+diff --git a/src/gpu/xenos/host/d3d12/build_output_color.py b/src/gpu/xenos/host/d3d12/build_output_color.py
+new file mode 100644
+index 0000000..685f540
+--- /dev/null
++++ b/src/gpu/xenos/host/d3d12/build_output_color.py
+@@ -0,0 +1,83 @@
++"""Generate D3D12 pixel shader headers at SDK configure time using Windows SDK FXC."""
++import os
++from pathlib import Path
++import shutil
++import struct
++import subprocess
++import sys
++import tempfile
++
++HERE = Path(__file__).resolve().parent
++STOCK = HERE.parent / 'shaders/bytecode/d3d12_5_1/guest_output_bilinear_dither_ps.h'
++
++
++def find_fxc():
++    if os.environ.get('FXC_EXE'):
++        return Path(os.environ['FXC_EXE'])
++    on_path = shutil.which('fxc.exe')
++    if on_path:
++        return Path(on_path)
++    kits = Path(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)')) / 'Windows Kits/10'
++    folders = [kits]
++    if os.environ.get('WindowsSdkDir'):
++        folders.insert(0, Path(os.environ['WindowsSdkDir']))
++    for folder in folders:
++        candidates = sorted((folder / 'bin').glob('10.*/x64/fxc.exe'), reverse=True)
++        if candidates:
++            return candidates[0]
++    raise SystemExit('Install Windows SDK shader tools or set FXC_EXE to the full path of fxc.exe.')
++
++
++def dither_table():
++    # The 0.15.0 SDK ships this 16x16 tile as a DXBC immediate constant buffer.
++    src = STOCK.read_text(encoding='utf-8').split('[] = {', 1)[1].split('}', 1)[0]
++    blob = bytes(int(x.strip(), 0) for x in src.split(',') if x.strip())
++    count = struct.unpack_from('<I', blob, 28)[0]
++    for off in struct.unpack_from(f'<{count}I', blob, 32):
++        if blob[off:off+4] != b'SHEX':
++            continue
++        size = struct.unpack_from('<I', blob, off + 4)[0]
++        words = struct.unpack_from(f'<{size // 4}I', blob, off + 8)
++        i = 2
++        while i < len(words):
++            token = words[i]
++            length = (token >> 24) & 127
++            if token & 2047 == 53:
++                length = words[i+1]
++                if token >> 11 == 3 and length == 1026:
++                    tile = struct.unpack_from('<1024f', blob, off + 8 + 4*(i+2))[::4]
++                    if len(set(tile)) == 256 and all(abs(x) <= 0.002 for x in tile):
++                        return tile
++            if length == 0:
++                break
++            i += length
++    raise ValueError('Expected the v0.15.0 D3D12 dither table. Check the SDK checkout.')
++
++
++def main(dest):
++    compiler = find_fxc()
++    dest.mkdir(parents=True, exist_ok=True)
++    with tempfile.TemporaryDirectory() as name:
++        tmp = Path(name)
++        numbers = ',\n'.join(f'{v:.9e}f' for v in dither_table())
++        (tmp / 'output_dither.hlsli').write_text(
++            'static const float noise16x16[256] = {\n' + numbers + '\n};\n', encoding='ascii')
++        headers = []
++        for dither, symbol in enumerate(('kOutputColorPS', 'kOutputColorDitherPS')):
++            binary = tmp / (symbol + '.cso')
++            subprocess.run([str(compiler), '/nologo', '/O3', '/T', 'ps_5_1', '/E', 'main',
++                            '/D', f'OUTPUT_DITHER={dither}', '/I', str(tmp), '/Fo', str(binary),
++                            str(HERE / 'output_color.ps.hlsl')], check=True)
++            data = binary.read_bytes()
++            if data[:4] != b'DXBC':
++                raise ValueError('FXC produced an invalid shader')
++            rows = [', '.join(map(str, data[i:i+16])) for i in range(0, len(data), 16)]
++            headers.append('constexpr BYTE ' + symbol + '[] = {\n' + ',\n'.join(rows) + '\n};\n')
++        output = dest / 'rexglue_output_color_ps.h'
++        body = ''.join(headers).encode('ascii')
++        if not output.exists() or output.read_bytes() != body:
++            output.write_bytes(body)
++
++
++if __name__ == '__main__':
++    main(Path(sys.argv[1]))
+diff --git a/src/gpu/xenos/host/d3d12/d3d12_presenter.cpp b/src/gpu/xenos/host/d3d12/d3d12_presenter.cpp
+index 7be2011..e57fe31 100644
+--- a/src/gpu/xenos/host/d3d12/d3d12_presenter.cpp
++++ b/src/gpu/xenos/host/d3d12/d3d12_presenter.cpp
+@@ -34,6 +34,7 @@
+ namespace rex::gpu::d3d12 {
+ 
+ namespace shaders {
++#include "rexglue_output_color_ps.h"
+ #include "gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_bilinear_dither_ps.h"
+ #include "gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_bilinear_ps.h"
+ #include "gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_triangle_strip_rect_vs.h"
+@@ -41,6 +42,19 @@ namespace shaders {
+ 
+ namespace {
+ 
++// Second four DWORDs at PS b0, immediately following BilinearConstants.
++struct OutputColor {
++  f32 gamma;
++  f32 brightness;
++  f32 contrast;
++  f32 saturation;
++
++  bool IsNeutral() const {
++    return gamma == 1.0f && brightness == 0.0f && contrast == 1.0f && saturation == 1.0f;
++  }
++};
++static_assert(sizeof(OutputColor) == 4 * sizeof(u32));
++
+ PresentSync ChooseConnectionPresentSync(bool vsync, bool tearing_supported) {
+   const PresentSync sync = ChoosePresentSync(vsync, tearing_supported);
+ #ifdef REXGLUE_ENABLE_PERF_COUNTERS
+@@ -412,8 +426,14 @@ Presenter::PaintResult D3D12Presenter::DriverPaintAndPresent(bool execute_ui_dra
+       scissor.bottom = static_cast<LONG>(back_buffer_desc.Height);
+       command_list->RSSetScissorRects(1, &scissor);
+ 
+-      command_list->SetPipelineState(
+-          guest_output_paint_pipelines_[static_cast<size_t>(effect)].Get());
++      const auto& color_settings = provider_.GetSettings();
++      const OutputColor color{
++          static_cast<f32>(color_settings.output_gamma.Get()),
++          static_cast<f32>(color_settings.output_brightness.Get()),
++          static_cast<f32>(color_settings.output_contrast.Get()),
++          static_cast<f32>(color_settings.output_saturation.Get())};
++      const auto& pipelines = color.IsNeutral() ? guest_output_paint_pipelines_ : color_pipelines_;
++      command_list->SetPipelineState(pipelines[static_cast<size_t>(effect)].Get());
+       GuestOutputPaintRootSignatureIndex guest_output_paint_root_signature_index =
+           GetGuestOutputPaintRootSignatureIndex(effect);
+       command_list->SetGraphicsRootSignature(
+@@ -458,6 +478,11 @@ Presenter::PaintResult D3D12Presenter::DriverPaintAndPresent(bool execute_ui_dra
+         command_list->SetGraphicsRoot32BitConstants(
+             static_cast<UINT>(GuestOutputPaintRootParameter::kEffectConstants),
+             effect_constants_size / sizeof(u32), &effect_constants, 0);
++        if (!color.IsNeutral()) {
++          command_list->SetGraphicsRoot32BitConstants(
++              static_cast<UINT>(GuestOutputPaintRootParameter::kEffectConstants),
++              sizeof(OutputColor) / sizeof(u32), &color, sizeof(BilinearConstants) / sizeof(u32));
++        }
+       }
+ 
+       command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+@@ -642,8 +667,9 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
+   guest_output_paint_root_signature_desc.NumStaticSamplers = 1;
+   guest_output_paint_root_signature_desc.pStaticSamplers = &guest_output_paint_root_sampler;
+   guest_output_paint_root_signature_desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_NONE;
++  static_assert(sizeof(BilinearConstants) == 4 * sizeof(u32));
+   guest_output_paint_root_parameter_effect_constants.Constants.Num32BitValues =
+-      sizeof(BilinearConstants) / sizeof(u32);
++      (sizeof(BilinearConstants) + sizeof(OutputColor)) / sizeof(u32);
+   {
+     ID3D12RootSignature* guest_output_paint_root_signature =
+         objects::CreateRootSignature(provider_, guest_output_paint_root_signature_desc);
+@@ -697,6 +723,19 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
+                  "pipeline for effect {} writing to a swap chain buffer",
+                  i);
+     }
++
++    // Keep each original PSO for exact neutral output. Only the pixel shader changes.
++    if (guest_output_paint_effect == GuestOutputPaintEffect::kBilinearDither) {
++      guest_output_paint_pipeline_desc.PS = {shaders::kOutputColorDitherPS,
++                                           sizeof(shaders::kOutputColorDitherPS)};
++    } else {
++      guest_output_paint_pipeline_desc.PS = {shaders::kOutputColorPS,
++                                           sizeof(shaders::kOutputColorPS)};
++    }
++    if (FAILED(device->CreateGraphicsPipelineState(
++            &guest_output_paint_pipeline_desc, IID_PPV_ARGS(&color_pipelines_[i])))) {
++      REXUI_FAIL(false, "D3D12Presenter: Could not create color pipeline for effect {}", i);
++    }
+   }
+ 
+   ID3D12CommandQueue* direct_queue = provider_.GetDirectQueue();
+diff --git a/src/gpu/xenos/host/d3d12/d3d12_presenter.h b/src/gpu/xenos/host/d3d12/d3d12_presenter.h
+index f695379..3f0c9f4 100644
+--- a/src/gpu/xenos/host/d3d12/d3d12_presenter.h
++++ b/src/gpu/xenos/host/d3d12/d3d12_presenter.h
+@@ -222,6 +222,7 @@ class D3D12Presenter final : public Presenter {
+   std::array<Microsoft::WRL::ComPtr<ID3D12PipelineState>,
+              static_cast<size_t>(GuestOutputPaintEffect::kCount)>
+       guest_output_paint_pipelines_;
++  decltype(guest_output_paint_pipelines_) color_pipelines_;
+ 
+   /**
+    * Pairs of the refresher fence value of the last refresh and the nullable guest output texture.
+diff --git a/src/gpu/xenos/host/d3d12/d3d12_settings.h b/src/gpu/xenos/host/d3d12/d3d12_settings.h
+index 2a5c419..b6ab644 100644
+--- a/src/gpu/xenos/host/d3d12/d3d12_settings.h
++++ b/src/gpu/xenos/host/d3d12/d3d12_settings.h
+@@ -57,6 +57,12 @@ class D3D12Settings : public SettingOwner {
+   REX_SETTING(bool, debug, false, "Enable Direct3D 12 and DXGI debug layer", kInitOnly);
+   REX_SETTING(bool, break_on_error, false, "Break on Direct3D 12 validation errors");
+   REX_SETTING(bool, break_on_warning, false, "Break on Direct3D 12 validation warnings");
++  REX_SETTING(f64, output_gamma, 1.0, "Display exponent. Above 1 darkens midtones",
++              Range{0.5, 2.0});
++  REX_SETTING(f64, output_brightness, 0.0, "Display brightness offset", Range{-0.25, 0.25});
++  REX_SETTING(f64, output_contrast, 1.0, "Contrast about middle gray", Range{0.0, 2.0});
++  REX_SETTING(f64, output_saturation, 1.0, "Color saturation. Zero is grayscale",
++              Range{0.0, 2.0});
+   REX_SETTING(i32, queue_priority, 1,
+               "Graphics command queue priority, 0 for normal, 1 for high, 2 for realtime",
+               Range{0, 2});
+diff --git a/src/gpu/xenos/host/d3d12/output_color.ps.hlsl b/src/gpu/xenos/host/d3d12/output_color.ps.hlsl
+new file mode 100644
+index 0000000..294148e
+--- /dev/null
++++ b/src/gpu/xenos/host/d3d12/output_color.ps.hlsl
+@@ -0,0 +1,32 @@
++// Final, display-referred SDR controls for the guest image only.
++Texture2D<float4> image : register(t0);
++SamplerState linearClamp : register(s0);
++
++cbuffer Paint : register(b0) {
++    int2 outputOffset;
++    float2 inverseOutputSize;
++    float outputGamma;
++    float brightness;
++    float contrast;
++    float saturation;
++};
++
++#if OUTPUT_DITHER
++#include "output_dither.hlsli"
++#endif
++
++float4 main(float4 position : SV_Position) : SV_Target {
++    int2 pixel = int2(position.xy) - outputOffset;
++    float2 uv = (float2(pixel) + 0.5) * inverseOutputSize;
++    float3 rgb = saturate(image.SampleLevel(linearClamp, uv, 0).rgb);
++    if (outputGamma != 1.0) {
++        rgb = pow(rgb, outputGamma);
++    }
++    float luma = dot(rgb, float3(0.2126, 0.7152, 0.0722));
++    rgb = lerp(luma.xxx, rgb, saturation);
++    rgb = saturate((rgb - 0.5) * contrast + 0.5 + brightness);
++#if OUTPUT_DITHER
++    rgb += noise16x16[(pixel.y & 15) * 16 + (pixel.x & 15)];
++#endif
++    return float4(rgb, 1.0);
++}

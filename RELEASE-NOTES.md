@@ -1,3 +1,25 @@
+# Raskulls PC v0.1.5
+
+You can now adjust the picture in-game. Press **F4 → Graphics → Output color** to change gamma, brightness, contrast and saturation while playing.
+
+If the picture looks too bright, try **Gamma 1.10** with other color filters disabled. **Reset color settings** restores the original look. Finishing a color adjustment saves all pending settings.
+
+### What changed
+
+- Added native color controls to both Direct3D 12 presentation paths, including the path used when dithering is active.
+- Kept the original shaders at neutral settings. Color changes apply to the game image while the F4 menu and F6 overlay retain their own colors.
+- Upgraded ReXGlue from 0.13.1 to 0.15.0. A tester who previously reported high CPU usage saw a significant improvement with the SDK upgrade.
+
+### Download and setup
+
+Download **`Raskulls-PC-v0.1.5-win-x64.zip`** under **Assets**. Extract the whole ZIP into a fresh folder and run **`skull.exe`**, or use RecompLauncher Easy Setup.
+
+Supply your own Xbox 360 base game and Title Update 2. Reinforcements 1 and 2 are optional. If you're upgrading, back up your saves and settings first.
+
+Thanks to everyone who tested the SDK upgrade and helped narrow down the brightness issue.
+
+---
+
 # Raskulls PC v0.1.3 Beta — Windows x64
 
 ## Highlights
