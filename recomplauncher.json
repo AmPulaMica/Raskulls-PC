@@ -211,6 +211,70 @@
       "help": "60 FPS is recommended; higher frame rates have not been extensively tested."
     },
     {
+      "id": "output_gamma",
+      "label": "Gamma",
+      "group": "Output color",
+      "slider": {
+        "key": "gpu.d3d12/output_gamma",
+        "min": 0.5,
+        "max": 2.0,
+        "step": 0.01,
+        "format": "%.2f"
+      },
+      "defaults": {
+        "gpu.d3d12/output_gamma": "1.0"
+      },
+      "help": "Higher values darken midtones. Try 1.10 for an overly bright picture."
+    },
+    {
+      "id": "output_brightness",
+      "label": "Brightness",
+      "group": "Output color",
+      "slider": {
+        "key": "gpu.d3d12/output_brightness",
+        "min": -0.25,
+        "max": 0.25,
+        "step": 0.01,
+        "format": "%.2f"
+      },
+      "defaults": {
+        "gpu.d3d12/output_brightness": "0.0"
+      },
+      "help": "Raise or lower the overall picture level."
+    },
+    {
+      "id": "output_contrast",
+      "label": "Contrast",
+      "group": "Output color",
+      "slider": {
+        "key": "gpu.d3d12/output_contrast",
+        "min": 0.0,
+        "max": 2.0,
+        "step": 0.01,
+        "format": "%.2f"
+      },
+      "defaults": {
+        "gpu.d3d12/output_contrast": "1.0"
+      },
+      "help": "Adjust contrast around middle gray."
+    },
+    {
+      "id": "output_saturation",
+      "label": "Saturation",
+      "group": "Output color",
+      "slider": {
+        "key": "gpu.d3d12/output_saturation",
+        "min": 0.0,
+        "max": 2.0,
+        "step": 0.01,
+        "format": "%.2f"
+      },
+      "defaults": {
+        "gpu.d3d12/output_saturation": "1.0"
+      },
+      "help": "Set to 0 for grayscale."
+    },
+    {
       "id": "gain",
       "label": "Master volume",
       "group": "Audio",

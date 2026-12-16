@@ -12,6 +12,12 @@ vsync = true
     execute_unclipped_draw_vs_on_cpu = true
     execute_unclipped_draw_vs_on_cpu_with_scissor = true
 
+    [gpu.d3d12]
+    output_gamma = 1.0
+    output_brightness = 0.0
+    output_contrast = 1.0
+    output_saturation = 1.0
+
 [hid]
 mnk_mode = false
 
@@ -20,7 +26,7 @@ license_mask = 1
 
 [log]
 file = true
-file_name = 'raskulls_013.log'
+file_name = 'raskulls_015.log'
 level = 'info'
 
 [title]
