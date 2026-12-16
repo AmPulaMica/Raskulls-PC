@@ -1,4 +1,4 @@
-# Building Raskulls PC v0.1.2
+# Building Raskulls PC v0.1.5
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ cmake --build out/build/win-amd64-release --parallel 10
 
 The TU2-specific `skull_manifest.toml` includes the function-table layout and switch-table configuration used by this build. **Do not substitute the older base-game manifest** when building the TU2 version.
 
-The v0.1.2 source includes `src/raskulls_achievement_hook.cpp`, registered through `CMakeLists.txt`. It bypasses a problematic achievement-enumeration operation without requiring a manual edit to generated C++. The hook was tested in the development build, but a completely fresh source rebuild should still be verified before publishing a binary.
+The v0.1.5 source includes `src/raskulls_achievement_hook.cpp`, registered through `CMakeLists.txt`. It bypasses a problematic achievement-enumeration operation without requiring a manual edit to generated C++. The hook was tested in the development build, but a completely fresh source rebuild should still be verified before publishing a binary.
 
 ## Run the development build
 
